@@ -11,6 +11,9 @@ import { supabase } from '../lib/supabase';
 import { getDeviceUserId } from '../lib/deviceUser';
 import GradientHeader from '../components/GradientHeader';
 
+// Passe à true quand le modèle WhatsApp « zuno_code » est approuvé par Meta.
+const WHATSAPP_LOGIN_READY = false;
+
 // Mêmes liens que dans SettingsScreen.js
 const PRIVACY_URL = 'https://claude.ai/artifact/W693o2tq7NtU93GffZanyM';
 const TERMS_URL = 'https://claude.ai/artifact/REfBbZLXoVGSHUzu1FD7DW';
@@ -71,6 +74,7 @@ export default function AccountScreen({ navigation }) {
   const { t } = usePrefs();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
 
   useFocusEffect(
     useCallback(() => {
@@ -79,6 +83,7 @@ export default function AccountScreen({ navigation }) {
         try {
           const id = await getDeviceUserId();
           const { data: { session } } = await supabase.auth.getSession();
+          if (alive) setEmail(session?.user && !session.user.is_anonymous ? (session.user.email || '') : '');
           if (alive) setPhone(session?.user && !session.user.is_anonymous ? (session.user.phone ? '+' + String(session.user.phone).replace(/^\+/, '') : '') : '');
           const { data } = await supabase.from('users').select('nom').eq('id', id).maybeSingle();
           if (alive && data && data.nom && data.nom !== 'Toi (test)') setName(data.nom);
@@ -145,21 +150,34 @@ export default function AccountScreen({ navigation }) {
           </View>
         ))}
 
-        {phone ? (
+        {(phone || email) ? (
           <View style={[s.loginBtn, { backgroundColor: colors.successBg, elevation: 0 }]}>
             <Ionicons name="checkmark-circle" size={20} color={colors.success} />
-            <Text style={[s.loginText, { color: colors.success }]}>{t('Connecté')} · {phone}</Text>
+            <Text style={[s.loginText, { color: colors.success }]}>{t('Connecté')} · {phone || email}</Text>
           </View>
         ) : (
-          <TouchableOpacity
-            style={s.loginBtn}
-            activeOpacity={0.85}
-            onPress={() => navigation.navigate('PhoneLogin')}
-            accessibilityRole="button"
-          >
-            <Ionicons name="logo-whatsapp" size={20} color="#fff" />
-            <Text style={s.loginText}>{t('Se connecter avec WhatsApp')}</Text>
-          </TouchableOpacity>
+          <View style={{ gap: 10 }}>
+            <TouchableOpacity
+              style={s.loginBtn}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('EmailLogin')}
+              accessibilityRole="button"
+            >
+              <Ionicons name="mail-outline" size={20} color="#fff" />
+              <Text style={s.loginText}>{t('Se connecter avec mon e-mail')}</Text>
+            </TouchableOpacity>
+            {WHATSAPP_LOGIN_READY ? (
+              <TouchableOpacity
+                style={[s.loginBtn, { backgroundColor: '#25D366' }]}
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate('PhoneLogin')}
+                accessibilityRole="button"
+              >
+                <Ionicons name="logo-whatsapp" size={20} color="#fff" />
+                <Text style={s.loginText}>{t('Se connecter avec WhatsApp')}</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
         )}
       </View>
     </ScrollView>

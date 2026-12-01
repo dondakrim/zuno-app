@@ -45,6 +45,7 @@ import IdentityVerificationScreen from '../screens/merchant/IdentityVerification
 import MerchantListingsScreen from '../screens/merchant/MerchantListingsScreen';
 import MerchantOrdersScreen from '../screens/merchant/MerchantOrdersScreen';
 import PhoneLoginScreen from '../screens/auth/PhoneLoginScreen';
+import EmailLoginScreen from '../screens/auth/EmailLoginScreen';
 import OtpVerifyScreen from '../screens/auth/OtpVerifyScreen';
 
 const Tab = createBottomTabNavigator();
@@ -66,6 +67,7 @@ function AuthStackNavigator() {
   return (
     <AuthStack.Navigator screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name="PhoneLogin" component={PhoneLoginScreen} />
+      <AuthStack.Screen name="EmailLogin" component={EmailLoginScreen} />
       <AuthStack.Screen name="OtpVerify" component={OtpVerifyScreen} />
     </AuthStack.Navigator>
   );
@@ -168,6 +170,7 @@ function MoiStackNavigator() {
       <MoiStack.Screen name="Notifications" component={NotificationsScreen} />
       <MoiStack.Screen name="Chat" component={ChatScreen} />
       <MoiStack.Screen name="PhoneLogin" component={PhoneLoginScreen} />
+      <MoiStack.Screen name="EmailLogin" component={EmailLoginScreen} />
       <MoiStack.Screen name="OtpVerify" component={OtpVerifyScreen} />
     </MoiStack.Navigator>
   );
@@ -231,6 +234,7 @@ function MerchantOrdersStackNavigator() {
       <MerchantOrdersStack.Screen name="Settings" component={SettingsScreen} />
       <MerchantOrdersStack.Screen name="Notifications" component={NotificationsScreen} />
       <MerchantOrdersStack.Screen name="PhoneLogin" component={PhoneLoginScreen} />
+      <MerchantOrdersStack.Screen name="EmailLogin" component={EmailLoginScreen} />
       <MerchantOrdersStack.Screen name="OtpVerify" component={OtpVerifyScreen} />
           </MerchantOrdersStack.Navigator>
   );
@@ -263,6 +267,7 @@ function MerchantMoiStackNavigator() {
 <MerchantMoiStack.Screen name="Blog" component={BlogScreen} />
 <MerchantMoiStack.Screen name="BlogPost" component={BlogPostScreen} />
       <MerchantMoiStack.Screen name="PhoneLogin" component={PhoneLoginScreen} />
+      <MerchantMoiStack.Screen name="EmailLogin" component={EmailLoginScreen} />
       <MerchantMoiStack.Screen name="OtpVerify" component={OtpVerifyScreen} />
     </MerchantMoiStack.Navigator>
   );
