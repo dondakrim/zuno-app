@@ -283,12 +283,20 @@ export default function HomeScreen({ navigation }) {
     navigation.navigate(screen);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setMenuVisible(false);
-    if (!PHONE_AUTH_ENABLED) {
+    // Une vraie connexion (e-mail ou téléphone) existe-t-elle ? Une identité anonyme
+    // (utilisée par défaut sans compte) n'a rien à quitter.
+    let connected = false;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      connected = !!(session?.user && !session.user.is_anonymous);
+    } catch (e) { /* on retombe sur « non connecté » */ }
+
+    if (!connected && !PHONE_AUTH_ENABLED) {
       Alert.alert(
         'Déconnexion indisponible',
-        "La connexion par téléphone est actuellement désactivée pour les tests, il n'y a donc pas de session à quitter. Utilise \"Changer d'identité\" dans Paramètres si tu veux simuler un autre utilisateur."
+        "Tu n'es pas connecté avec un e-mail ou un numéro. Connecte-toi depuis l'onglet Profil pour retrouver ton compte sur un autre téléphone. \"Changer d'identité\" dans Paramètres sert à simuler un autre utilisateur."
       );
       return;
     }
@@ -297,7 +305,11 @@ export default function HomeScreen({ navigation }) {
       {
         text: 'Se déconnecter',
         style: 'destructive',
-        onPress: () => supabase.auth.signOut(),
+        onPress: async () => {
+          await supabase.auth.signOut();
+          // Reprend une identité anonyme pour que l'appli continue de fonctionner.
+          try { await getDeviceUserId(); } catch (e) { /* sans conséquence */ }
+        },
       },
     ]);
   };
