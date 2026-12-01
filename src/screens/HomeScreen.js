@@ -289,8 +289,14 @@ export default function HomeScreen({ navigation }) {
     // (utilisée par défaut sans compte) n'a rien à quitter.
     let connected = false;
     try {
+      // Connecté = un e-mail ou un numéro est rattaché à cette identité.
       const { data: { session } } = await supabase.auth.getSession();
-      connected = !!(session?.user && !session.user.is_anonymous);
+      let u = session?.user;
+      try {
+        const fresh = await supabase.auth.getUser();
+        if (fresh?.data?.user) u = fresh.data.user;
+      } catch (e) { /* on garde la session locale */ }
+      connected = !!(u && (u.email || u.phone));
     } catch (e) { /* on retombe sur « non connecté » */ }
 
     if (!connected && !PHONE_AUTH_ENABLED) {

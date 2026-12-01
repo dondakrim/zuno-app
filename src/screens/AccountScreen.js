@@ -83,8 +83,10 @@ export default function AccountScreen({ navigation }) {
         try {
           const id = await getDeviceUserId();
           const { data: { session } } = await supabase.auth.getSession();
-          if (alive) setEmail(session?.user && !session.user.is_anonymous ? (session.user.email || '') : '');
-          if (alive) setPhone(session?.user && !session.user.is_anonymous ? (session.user.phone ? '+' + String(session.user.phone).replace(/^\+/, '') : '') : '');
+          let u = session?.user;
+          try { const fresh = await supabase.auth.getUser(); if (fresh?.data?.user) u = fresh.data.user; } catch (e) { /* session locale */ }
+          if (alive) setEmail(u?.email || '');
+          if (alive) setPhone(u?.phone ? '+' + String(u.phone).replace(/^\+/, '') : '');
           const { data } = await supabase.from('users').select('nom').eq('id', id).maybeSingle();
           if (alive && data && data.nom && data.nom !== 'Toi (test)') setName(data.nom);
         } catch (e) { /* l'écran reste utilisable sans le nom */ }
