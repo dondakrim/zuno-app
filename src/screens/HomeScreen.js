@@ -105,6 +105,27 @@ export default function HomeScreen({ navigation }) {
   const [countryModalVisible, setCountryModalVisible] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const [menuProfile, setMenuProfile] = useState(null);
+  // E-mail ou numéro de la connexion en cours ('' = pas connecté)
+  const [signedLabel, setSignedLabel] = useState('');
+  useEffect(() => {
+    if (!menuVisible) return undefined;
+    let alive = true;
+    (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        let u = session?.user;
+        try {
+          const fresh = await supabase.auth.getUser();
+          if (fresh?.data?.user) u = fresh.data.user;
+        } catch (e) { /* session locale */ }
+        const label = u && (u.email || u.phone)
+          ? (u.email || '+' + String(u.phone).replace(/^\+/, ''))
+          : '';
+        if (alive) setSignedLabel(label);
+      } catch (e) { if (alive) setSignedLabel(''); }
+    })();
+    return () => { alive = false; };
+  }, [menuVisible]);
   const [adIndex, setAdIndex] = useState(0);
   const [wishlistIds, setWishlistIds] = useState(new Set());
   const [sellerRatings, setSellerRatings] = useState({});
@@ -313,6 +334,7 @@ export default function HomeScreen({ navigation }) {
         style: 'destructive',
         onPress: async () => {
           await supabase.auth.signOut();
+          setSignedLabel('');
           // Reprend une identité anonyme pour que l'appli continue de fonctionner.
           try { await getDeviceUserId(); } catch (e) { /* sans conséquence */ }
         },
@@ -574,8 +596,8 @@ export default function HomeScreen({ navigation }) {
                 <Text style={styles.menuName} numberOfLines={1}>
                   {menuProfile?.nom && menuProfile.nom !== 'Toi (test)' ? menuProfile.nom : 'Bienvenue sur Zuno'}
                 </Text>
-                <Text style={styles.menuSub}>
-                  {menuProfile?.merchant_status === 'actif' ? 'Compte marchand' : 'Compte particulier'}
+                <Text style={styles.menuSub} numberOfLines={1}>
+                  {(menuProfile?.merchant_status === 'actif' ? 'Compte marchand · ' : '') + (signedLabel || 'Pas encore connecté')}
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setMenuVisible(false)} hitSlop={10}>
@@ -646,10 +668,24 @@ export default function HomeScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.menuLogout} onPress={handleLogout}>
-              <Ionicons name="log-out-outline" size={18} color={colors.danger} />
-              <Text style={styles.menuLogoutText}>Déconnexion</Text>
-            </TouchableOpacity>
+            {signedLabel ? (
+              <TouchableOpacity style={styles.menuLogout} onPress={handleLogout}>
+                <Ionicons name="log-out-outline" size={18} color={colors.danger} />
+                <Text style={styles.menuLogoutText}>Déconnexion</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.menuLogin}
+                activeOpacity={0.85}
+                onPress={() => {
+                  setMenuVisible(false);
+                  navigation.navigate('Moi', { screen: 'EmailLogin' });
+                }}
+              >
+                <Ionicons name="log-in-outline" size={18} color={colors.purple} />
+                <Text style={styles.menuLoginText}>Connexion</Text>
+              </TouchableOpacity>
+            )}
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
@@ -906,4 +942,17 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   menuLogoutText: { color: colors.danger, fontSize: 14, fontWeight: '700' },
+  menuLogin: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.tintPurple,
+    borderRadius: radius.pill,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
+    paddingVertical: 12,
+  },
+  menuLoginText: { color: colors.purple, fontSize: 14, fontWeight: '800' },
 });
