@@ -12,7 +12,7 @@ import { getDeviceUserId } from '../lib/deviceUser';
 import GradientHeader from '../components/GradientHeader';
 
 // Passe à true quand le modèle WhatsApp « zuno_code » est approuvé par Meta.
-const WHATSAPP_LOGIN_READY = false;
+const WHATSAPP_LOGIN_READY = true;
 
 // Mêmes liens que dans SettingsScreen.js
 const PRIVACY_URL = 'https://claude.ai/artifact/W693o2tq7NtU93GffZanyM';
